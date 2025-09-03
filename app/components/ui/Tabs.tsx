@@ -56,9 +56,10 @@ interface TabsTriggerProps {
   value: string;
   children: React.ReactNode;
   className?: string;
+  disabled?: boolean;
 }
 
-export function TabsTrigger({ value, children, className }: TabsTriggerProps) {
+export function TabsTrigger({ value, children, className, disabled = false }: TabsTriggerProps) {
   const context = useContext(TabsContext);
   if (!context) throw new Error('TabsTrigger must be used within Tabs');
 
@@ -71,9 +72,11 @@ export function TabsTrigger({ value, children, className }: TabsTriggerProps) {
         isActive
           ? 'bg-surface text-foreground shadow-sm'
           : 'text-muted hover:text-foreground',
+        disabled && 'opacity-50 cursor-not-allowed',
         className
       )}
-      onClick={() => context.onValueChange(value)}
+      onClick={() => !disabled && context.onValueChange(value)}
+      disabled={disabled}
     >
       {children}
     </button>

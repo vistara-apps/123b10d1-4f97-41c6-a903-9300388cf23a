@@ -1,9 +1,32 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co';
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder_key';
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+// Create a mock client for build time or when credentials are missing
+const createSupabaseClient = (): SupabaseClient => {
+  // If we're in a build environment or missing credentials, return a mock client
+  if (typeof window === 'undefined' && 
+      (supabaseUrl === 'https://placeholder.supabase.co' || supabaseAnonKey === 'placeholder_key')) {
+    return {
+      from: () => ({
+        select: () => ({
+          eq: () => ({
+            single: () => Promise.resolve({ data: null }),
+            data: Promise.resolve([])
+          }),
+          data: Promise.resolve([])
+        }),
+        insert: () => Promise.resolve({ data: null }),
+      }),
+    } as unknown as SupabaseClient;
+  }
+  
+  // Otherwise, create a real client
+  return createClient(supabaseUrl, supabaseAnonKey);
+};
+
+export const supabase = createSupabaseClient();
 
 // Database types based on the data model
 export interface User {

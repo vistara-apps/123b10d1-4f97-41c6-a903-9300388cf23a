@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { ConnectWallet, Identity } from '@coinbase/onchainkit/identity';
+import { Identity } from '@coinbase/onchainkit/identity';
+import { ConnectWallet } from '@coinbase/onchainkit/wallet';
 import { Wallet } from '@coinbase/onchainkit/wallet';
 import { useAccount } from 'wagmi';
 import { ContentLibrary } from './components/ContentLibrary';
@@ -179,7 +180,9 @@ export default function RemixRoyaltyApp() {
           
           <div className="flex items-center space-x-4">
             <Wallet>
-              <Identity address={address} />
+              <Identity address={address}>
+                {address ? address.substring(0, 6) + '...' + address.substring(address.length - 4) : ''}
+              </Identity>
             </Wallet>
           </div>
         </motion.div>
@@ -191,7 +194,7 @@ export default function RemixRoyaltyApp() {
           transition={{ delay: 0.1 }}
           className="mb-6"
         >
-          <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <Tabs defaultValue={activeTab} onValueChange={setActiveTab}>
             <TabsList className="glass-effect border-0">
               <TabsTrigger value="library" className="text-white">
                 <Music className="w-4 h-4 mr-2" />
