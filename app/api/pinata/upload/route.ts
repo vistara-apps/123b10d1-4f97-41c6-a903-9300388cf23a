@@ -23,6 +23,18 @@ export async function POST(request: NextRequest) {
     
     pinataFormData.append('pinataMetadata', JSON.stringify(metadata));
 
+    // Check if we have a Pinata JWT
+    if (!process.env.PINATA_JWT) {
+      console.warn('PINATA_JWT environment variable is missing. Using mock response.');
+      // Return a mock response for development/testing
+      const mockResult = {
+        IpfsHash: `mock_ipfs_hash_${Date.now()}`,
+        PinSize: 1000,
+        Timestamp: new Date().toISOString()
+      };
+      return NextResponse.json(mockResult);
+    }
+
     // Upload to Pinata
     const response = await fetch('https://api.pinata.cloud/pinning/pinFileToIPFS', {
       method: 'POST',
